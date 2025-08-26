@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <title>Your Job Posts</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 40px 20px;
+            color: #2d3748;
+            animation: fadeIn 0.6s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.10);
+            padding: 38px 30px 30px 30px;
+            animation: fadeIn 0.6s ease-out;
+        }
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 24px;
+        }
+        .top-bar {
+            margin-bottom: 30px;
+        }
+        .btn-primary {
+            display: inline-block;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white !important;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            box-shadow: 0 5px 15px rgba(102,126,234,0.15);
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #5a67d8, #6b46c1);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        thead {
+            background: linear-gradient(135deg, #f6f9fb, #e2e8f0);
+        }
+        th {
+            padding: 18px 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #4a5568;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        tbody tr {
+            border-bottom: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+        tbody tr:hover {
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+            transform: translateX(5px);
+            box-shadow: 0 4px 15px rgba(102,126,234,0.08);
+        }
+        td {
+            padding: 20px 15px;
+            vertical-align: top;
+        }
+        .job-title {
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 16px;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .meta {
+            color: #718096;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        .deadline {
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+        .deadline.urgent {
+            color: #e53e3e;
+            animation: pulse 2s infinite;
+        }
+        .btn-danger {
+            padding: 8px 16px;
+            background: #e53e3e;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-danger:hover {
+            background: #c53030;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(229,62,62,0.3);
+        }
+        /* Added for View Applicants button */
+        .btn-applicants {
+            padding: 8px 16px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-left: 10px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-applicants:hover {
+            background: #5a67d8;
+            box-shadow: 0 4px 12px rgba(102,126,234,0.3);
+        }
+        .no-jobs {
+            text-align: center;
+            padding: 60px 20px;
+            color: #718096;
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 30px;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .back-link:hover {
+            color: #5a67d8;
+            transform: translateX(-5px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Your Job Posts</h1>
+        <div class="top-bar">
+            <a th:href="@{/employer/job-post}" class="btn-primary">+ Add New Job</a>
+        </div>
+
+        <div th:if="${jobs != null and !#lists.isEmpty(jobs)}">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Job Title</th>
+                        <th>Location</th>
+                        <th>Salary</th>
+                        <th>Deadline</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="job : ${jobs}">
+                        <td>
+                            <span class="job-title" th:text="${job.title}"></span><br/>
+                            <span class="meta" th:text="${job.description}"></span>
+                        </td>
+                        <td th:text="${job.location}"></td>
+                        <td th:text="'₹' + ${job.salary}"></td>
+                        <td>
+                            <span th:text="${#temporals.format(job.deadline, 'dd MMM yyyy')}"></span><br/>
+                            <span 
+                                th:classappend="${T(java.time.temporal.ChronoUnit).DAYS.between(T(java.time.LocalDate).now(), job.deadline) <= 3} ? 'deadline urgent' : 'deadline'"
+                                th:text="|Due in ${T(java.time.temporal.ChronoUnit).DAYS.between(T(java.time.LocalDate).now(), job.deadline)} days|">
+                            </span>
+                        </td>
+                        <td>
+                            <form th:action="@{/employer/job-delete/{id}(id=${job.id})}" method="post" onsubmit="return confirm('Delete this job?');" style="display:inline-block;">
+                                <button type="submit" class="btn-danger">Delete</button>
+                            </form>
+                            <a th:href="@{/employer/job/{id}/applications(id=${job.id})}" class="btn-applicants">View Applicants</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div th:if="${jobs == null or #lists.isEmpty(jobs)}" class="no-jobs">
+            <p>No job posts found.</p>
+            <a th:href="@{/employer/job-post}" class="btn-primary">+ Create your first job</a>
+        </div>
+
+        <a th:href="@{/employer}" class="back-link">← Back to Dashboard</a>
+    </div>
+</body>
+</html>

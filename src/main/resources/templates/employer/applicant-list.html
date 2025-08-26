@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <title>Applicants for Job: [[${job.title}]]</title>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <style>
+        /* Updated to match dashboard theme with comprehensive animations */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200px 0; }
+            100% { background-position: calc(200px + 100%) 0; }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            animation: slideUp 0.8s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -200px;
+            width: 200px;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        h1 {
+            color: #4a5568;
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 30px;
+            animation: slideInLeft 0.8s ease-out 0.2s both;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        h1 span {
+            display: inline-block;
+            animation: pulse 2s infinite;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #667eea;
+            animation: slideInLeft 0.8s ease-out 0.3s both;
+            font-weight: 600;
+            font-size: 1.5rem;
+        }
+
+        h2 span {
+            display: inline-block;
+            animation: pulse 2s infinite;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            animation: slideUp 0.8s ease-out 0.4s both;
+            position: relative;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        thead th {
+            padding: 20px 15px;
+            text-align: left;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: relative;
+            animation: slideInLeft 0.6s ease-out calc(0.6s + var(--delay, 0s)) both;
+        }
+
+        thead th:nth-child(1) { --delay: 0.1s; }
+        thead th:nth-child(2) { --delay: 0.2s; }
+        thead th:nth-child(3) { --delay: 0.3s; }
+        thead th:nth-child(4) { --delay: 0.4s; }
+        thead th:nth-child(5) { --delay: 0.5s; }
+        thead th:nth-child(6) { --delay: 0.6s; }
+
+        tbody tr {
+            border-bottom: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: slideUp 0.5s ease-out calc(0.8s + var(--row-delay, 0s)) both;
+        }
+
+        tbody tr:nth-child(1) { --row-delay: 0.1s; }
+        tbody tr:nth-child(2) { --row-delay: 0.2s; }
+        tbody tr:nth-child(3) { --row-delay: 0.3s; }
+        tbody tr:nth-child(4) { --row-delay: 0.4s; }
+        tbody tr:nth-child(5) { --row-delay: 0.5s; }
+        tbody tr:nth-child(6) { --row-delay: 0.6s; }
+        tbody tr:nth-child(7) { --row-delay: 0.7s; }
+        tbody tr:nth-child(8) { --row-delay: 0.8s; }
+
+        tbody tr:hover {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        td {
+            padding: 18px 15px;
+            color: #4a5568;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        td:first-child {
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            transition: all 0.3s ease;
+            animation: pulse 2s infinite;
+        }
+
+        .status-badge:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .no-applicants {
+            text-align: center;
+            color: #718096;
+            font-style: italic;
+            padding: 40px;
+            font-size: 1.1rem;
+            animation: fadeIn 1s ease-out 1s both;
+        }
+
+        .back-link {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            text-decoration: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+            animation: slideUp 0.8s ease-out 0.6s both;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .back-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .back-link:hover::before {
+            left: 100%;
+        }
+
+        .back-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.4);
+        }
+
+        .back-link:active {
+            transform: translateY(-1px);
+        }
+
+        a[href^="mailto:"] {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        a[href^="mailto:"]:hover {
+            color: #764ba2;
+            transform: translateY(-1px);
+        }
+
+        a[href^="mailto:"]::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+        }
+
+        a[href^="mailto:"]:hover::after {
+            width: 100%;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            h2 {
+                font-size: 1.3rem;
+            }
+
+            table {
+                font-size: 0.85rem;
+            }
+
+            td, th {
+                padding: 12px 8px;
+            }
+
+            .back-link {
+                padding: 12px 24px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Applicants for Job: <span th:text="${job.title}"></span></h1>
+        <h2> <span th:text="${job.title}"></span></h2>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Applicant Name</th>
+                        <th>Email</th>
+                        <th>Role Applied</th>
+                        <th>Applied At</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="app : ${applications}">
+                        <td th:text="${app.seeker.fullName}"></td>
+                        <td>
+                            <a th:href="'mailto:' + ${app.seeker.email} + '?subject=Congratulations on your application&body=Dear ' 
+                                + ${app.seeker.fullName} + ',%0D%0ACongratulations on your application for the ' + ${app.status} 
+                                + ' role.%0D%0AOffered salary: ₹' + ${app.job.salary} + '.%0D%0ABest regards,'" 
+                               th:text="${app.seeker.email}"></a>
+                        </td>
+                        <td th:text="${app.status}"></td>
+                        <td th:text="${#temporals.format(app.appliedAt, 'dd MMM yyyy HH:mm')}"></td>
+                        <td><span class="status-badge" th:text="${app.status}"></span></td>
+                        <td>
+                            <!-- Additional actions if needed -->
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(applications)}">
+                        <td colspan="6" class="no-applicants">No applicants found.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <a th:href="@{/employer/jobs}" class="back-link">Back to Job Listings</a>
+    </div>
+</body>
+</html>

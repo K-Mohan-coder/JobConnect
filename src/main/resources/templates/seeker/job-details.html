@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title th:text="${job.title}">Job Details</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            margin: 0; padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        h2 {
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        p {
+            color: #2d3748;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        strong {
+            color: #4a5568;
+        }
+        .apply-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s ease;
+            margin-top: 15px;
+        }
+        .apply-btn:hover {
+            background: linear-gradient(135deg, #5a67d8, #6b46c1);
+        }
+        .message-success {
+            color: green;
+            margin-top: 15px;
+            font-weight: 600;
+        }
+        .message-error {
+            color: red;
+            margin-top: 15px;
+            font-weight: 600;
+        }
+        .already-applied-msg {
+            margin-top: 20px;
+            font-weight: 600;
+            color: #4a5568;
+            background-color: #e0e7ff;
+            padding: 12px 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        .back-links {
+            margin-top: 30px;
+        }
+        .back-links a {
+            text-decoration: none;
+            color: #667eea;
+            font-weight: 600;
+            margin-right: 20px;
+            transition: color 0.3s ease;
+        }
+        .back-links a:hover {
+            text-decoration: underline;
+            color: #764ba2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2 th:text="${job.title}">Job Title</h2>
+
+        <p><strong>Location:</strong> <span th:text="${job.location}">Location</span></p>
+        <p><strong>Salary:</strong> ₹<span th:text="${job.salary}">Salary</span></p>
+        <p><strong>Deadline:</strong> <span th:text="${job.deadline}">Deadline</span></p>
+
+        <p><strong>Description:</strong></p>
+        <p th:text="${job.description}">Job Description</p>
+
+        <form th:if="!${alreadyApplied}" th:action="@{'/seeker/job/' + ${job.id} + '/apply'}" method="post">
+            <button type="submit" class="apply-btn">Apply Now</button>
+        </form>
+
+        <p th:if="${alreadyApplied}" class="already-applied-msg">You have already applied for this job.</p>
+
+        <p th:if="${param.success}" class="message-success">Application submitted successfully!</p>
+        <p th:if="${param.error}" class="message-error">Error submitting application. Please try again.</p>
+
+        <div class="back-links">
+            <a th:href="@{/seeker/jobs}">Back to Job Listings</a>
+            <a th:href="@{/seeker}">Back to Dashboard</a>
+        </div>
+    </div>
+</body>
+</html>
